@@ -1,0 +1,56 @@
+Objectif :
+Implémenter la hiérarchie géographique Pays → Zones → Entrepôts en utilisant exclusivement Supabase (pas de mock data).
+
+Préparation :
+1. Crée dans Supabase les tables suivantes (via SQL ou UI) :
+
+   Table `pays` :
+   - id (uuid, PK, default uuid_generate_v4())
+   - nom (text, not null)
+   - code (text, not null, unique)
+   - actif (boolean, default true)
+
+   Table `zones` :
+   - id (uuid, PK)
+   - nom (text, not null)
+   - pays_id (uuid, FK vers pays.id, not null)
+   - actif (boolean, default true)
+
+   Table `entrepots` :
+   - id (uuid, PK)
+   - nom (text, not null)
+   - pays_id (uuid, FK vers pays.id, not null)
+   - zone_id (uuid, FK vers zones.id, not null)
+   - latitude (numeric, nullable)
+   - longitude (numeric, nullable)
+   - surface_m2 (numeric, nullable)
+   - actif (boolean, default true)
+
+2. Dans le code React :
+   - Configurer un client Supabase (supabase-js) avec les clés depuis les variables d’environnement.
+   - Créer un module `supabaseClient.ts` qui exporte une instance unique.
+
+Tâches côté frontend (React Router 7 + DaisyUI) :
+1. Créer un dossier `features/admin-geo` avec :
+   - `PaysPage` (liste + création + édition via Supabase)
+   - `ZonesPage`
+   - `EntrepotsPage`
+   - Types TypeScript basés sur les colonnes Supabase (`Pays`, `Zone`, `Entrepot`).
+
+2. Toutes les données doivent venir de Supabase :
+   - Utiliser des **loaders React Router 7** pour :
+     - charger la liste des pays, zones, entrepôts.
+   - Utiliser des **actions React Router 7** pour :
+     - créer, modifier, activer/désactiver les enregistrements.
+
+3. Page “Hiérarchie géographique” (par ex `/app/admin/geographie`) :
+   - Layout à 3 colonnes :
+     - Colonne 1 : Liste des pays (table DaisyUI + bouton “Ajouter”).
+     - Colonne 2 : Liste des zones filtrées par pays sélectionné.
+     - Colonne 3 : Liste des entrepôts filtrés par zone sélectionnée.
+   - Chaque création / modification appelle Supabase (INSERT/UPDATE).
+
+4. Règles :
+   - Ne JAMAIS utiliser de tableau JS en mémoire comme “source de vérité”.
+   - Toutes les opérations CRUD → Supabase.
+   - Ajouter des gestion d’erreurs (toasts DaisyUI) si les requêtes Supabase échouent.

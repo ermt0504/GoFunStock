@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp, decimal } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, decimal, uuid, numeric } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -32,6 +32,41 @@ export const DeliveryStatus = {
 
 export type DeliveryStatusType = typeof DeliveryStatus[keyof typeof DeliveryStatus];
 
+// Supabase types (not using drizzle for these)
+export interface Pays {
+  id: string;
+  nom: string;
+  code: string;
+  actif: boolean;
+  created_at?: string;
+}
+
+export interface Zone {
+  id: string;
+  nom: string;
+  pays_id: string;
+  actif: boolean;
+  created_at?: string;
+}
+
+export interface Entrepot {
+  id: string;
+  nom: string;
+  pays_id: string;
+  zone_id: string;
+  latitude?: number;
+  longitude?: number;
+  surface_m2?: number;
+  actif: boolean;
+  created_at?: string;
+}
+
+// Insert types
+export type InsertPays = Omit<Pays, 'id' | 'created_at'>;
+export type InsertZone = Omit<Zone, 'id' | 'created_at'>;
+export type InsertEntrepot = Omit<Entrepot, 'id' | 'created_at'>;
+
+// Drizzle tables
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
@@ -75,7 +110,7 @@ export const orders = pgTable("orders", {
   notes: text("notes"),
   deliveryAddress: text("delivery_address").notNull(),
   deliveryDate: timestamp("delivery_date"),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const orderItems = pgTable("order_items", {
@@ -102,33 +137,27 @@ export const drivers = pgTable("drivers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull(),
-  vehiclePlate: text("vehicle_plate"),
+  vehiclePlate: text("vehicle_plate").notNull(),
   isActive: boolean("is_active").default(true),
 });
 
-export const insertUserSchema = createInsertSchema(users).omit({ id: true });
-export const insertClientSchema = createInsertSchema(clients).omit({ id: true });
-export const insertProductSchema = createInsertSchema(products).omit({ id: true });
-export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
-export const insertOrderItemSchema = createInsertSchema(orderItems).omit({ id: true });
-export const insertDeliverySchema = createInsertSchema(deliveries).omit({ id: true });
-export const insertDriverSchema = createInsertSchema(drivers).omit({ id: true });
-
-export type InsertUser = z.infer<typeof insertUserSchema>;
+// Types from tables
 export type User = typeof users.$inferSelect;
-export type InsertClient = z.infer<typeof insertClientSchema>;
+export type InsertUser = typeof users.$inferInsert;
 export type Client = typeof clients.$inferSelect;
-export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type InsertClient = typeof clients.$inferInsert;
 export type Product = typeof products.$inferSelect;
-export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type InsertProduct = typeof products.$inferInsert;
 export type Order = typeof orders.$inferSelect;
-export type InsertOrderItem = z.infer<typeof insertOrderItemSchema>;
+export type InsertOrder = typeof orders.$inferInsert;
 export type OrderItem = typeof orderItems.$inferSelect;
-export type InsertDelivery = z.infer<typeof insertDeliverySchema>;
+export type InsertOrderItem = typeof orderItems.$inferInsert;
 export type Delivery = typeof deliveries.$inferSelect;
-export type InsertDriver = z.infer<typeof insertDriverSchema>;
+export type InsertDelivery = typeof deliveries.$inferInsert;
 export type Driver = typeof drivers.$inferSelect;
+export type InsertDriver = typeof drivers.$inferInsert;
 
+// Complex types
 export interface OrderWithItems extends Order {
   items: (OrderItem & { product?: Product })[];
   client?: Client;
@@ -145,11 +174,4 @@ export interface DashboardStats {
   totalRevenue: number;
   lowStockProducts: number;
   activeDeliveries: number;
-}
-
-export interface NavigationItem {
-  label: string;
-  href: string;
-  icon: string;
-  roles: UserRoleType[];
 }

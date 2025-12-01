@@ -19,6 +19,7 @@ import { DeliveriesPage } from "./features/deliveries";
 import { ReportsPage } from "./features/reports";
 import { SettingsPage } from "./features/settings";
 import { UsersPage } from "./features/users";
+import { GeographiePageComponent, geographieLoader } from "./features/admin-geo/pages/GeographiePage";
 import {
   ClientValidationPage,
   DriverMissionsPage,
@@ -103,6 +104,15 @@ const router = createBrowserRouter([
             <SettingsPage />
           </RoleGuard>
         ),
+      },
+      {
+        path: "admin/geographie",
+        element: (
+          <RoleGuard allowedRoles={["admin"]}>
+            <GeographiePageComponent />
+          </RoleGuard>
+        ),
+        loader: geographieLoader,
       },
     ],
   },
