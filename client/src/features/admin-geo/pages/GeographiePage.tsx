@@ -6,6 +6,15 @@ import { Plus, Edit2, Trash2, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export async function geographieLoader() {
+  if (!supabase) {
+    return {
+      pays: [],
+      zones: [],
+      entrepots: [],
+      error: "Supabase not configured",
+    };
+  }
+
   const [paysRes, zonesRes, entrepotsRes] = await Promise.all([
     supabase.from("pays").select("*").order("nom"),
     supabase.from("zones").select("*").order("nom"),
@@ -42,6 +51,15 @@ export function GeographiePageComponent() {
 
   // Add new country
   const handleAddPays = async () => {
+    if (!supabase) {
+      toast({
+        title: "Erreur",
+        description: "Supabase n'est pas configuré",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const name = prompt("Nom du pays:");
     const code = prompt("Code du pays (ex: FR):");
     if (!name || !code) return;
@@ -78,6 +96,15 @@ export function GeographiePageComponent() {
 
   // Add new zone
   const handleAddZone = async () => {
+    if (!supabase) {
+      toast({
+        title: "Erreur",
+        description: "Supabase n'est pas configuré",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!selectedPays) {
       toast({
         title: "Erreur",
@@ -119,6 +146,15 @@ export function GeographiePageComponent() {
 
   // Add new warehouse
   const handleAddEntrepot = async () => {
+    if (!supabase) {
+      toast({
+        title: "Erreur",
+        description: "Supabase n'est pas configuré",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!selectedZone || !selectedPays) {
       toast({
         title: "Erreur",
@@ -164,6 +200,7 @@ export function GeographiePageComponent() {
 
   // Delete functions
   const handleDeletePays = async (id: string) => {
+    if (!supabase) return;
     if (!confirm("Êtes-vous sûr?")) return;
     setLoading(true);
     try {
@@ -183,6 +220,7 @@ export function GeographiePageComponent() {
   };
 
   const handleDeleteZone = async (id: string) => {
+    if (!supabase) return;
     if (!confirm("Êtes-vous sûr?")) return;
     setLoading(true);
     try {
@@ -202,6 +240,7 @@ export function GeographiePageComponent() {
   };
 
   const handleDeleteEntrepot = async (id: string) => {
+    if (!supabase) return;
     if (!confirm("Êtes-vous sûr?")) return;
     setLoading(true);
     try {
@@ -229,10 +268,10 @@ export function GeographiePageComponent() {
         </p>
       </div>
 
-      {!supabase && (
+      {supabase === null && (
         <div className="alert alert-warning">
           <AlertCircle className="w-6 h-6" />
-          <span>Supabase non configuré. Veuillez ajouter les variables d'environnement.</span>
+          <span>Supabase non configuré. Veuillez ajouter VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY aux variables d'environnement.</span>
         </div>
       )}
 
